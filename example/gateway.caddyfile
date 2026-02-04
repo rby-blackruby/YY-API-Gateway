@@ -1,0 +1,36 @@
+# Auth function
+(auth_protected) {
+    forward_auth <host>:<port> {
+        uri /api/auth/authenticate
+        header_up Authorization {http.request.header.Authorization}
+        copy_headers X-User-Id X-User-Username X-User-Role X-User-TokenType
+    }
+}
+
+api.<domain_name>.com {
+    # Public non-protected login
+    handle /api/auth/login {
+        reverse_proxy <host>:<port>
+    }
+
+    # Protected microservices endpoints
+    handle /api/content/* {
+        import auth_protected
+        reverse_proxy <host>:<port>
+    }
+
+    handle /api/auth/* {
+        import auth_protected
+        reverse_proxy <host>:<port>
+    }
+
+    handle /api/data/* {
+        import auth_protected
+        reverse_proxy <host>:<port>
+    }
+
+    # Catch all
+    handle {
+        respond "Not Found" 404
+    }
+}
