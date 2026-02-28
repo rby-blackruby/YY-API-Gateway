@@ -22,7 +22,7 @@ gateway.caddyfile
 api.<domain_name>.com {
     # Gateway caddy health check endpoint for monitoring services
     handle /api/health {
-        responde "OK" 200
+        respond "OK" 200
     }
 
     # Public non-protected login
