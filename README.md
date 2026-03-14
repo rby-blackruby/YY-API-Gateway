@@ -22,28 +22,42 @@ gateway.caddyfile
 api.<domain_name>.com {
     # Gateway caddy health check endpoint for monitoring services
     handle /api/health {
-        respond "OK" 200
+        responde "OK" 200
     }
-
+    
     # Public non-protected login
     handle /api/auth/login {
-        reverse_proxy <host>:<port>
+        reverse_proxy <host>:<port> {
+            header_up <host>
+        }
     }
 
+    # Public registration - no auth required
+    handle /api/auth/register {
+        reverse_proxy <host>:<port> {
+            header_up <host>
+        }
+    }
     # Protected microservices endpoints
     handle /api/content/* {
         import auth_protected
-        reverse_proxy <host>:<port>
+        reverse_proxy <host>:<port> {
+            header_up <host>
+        }
     }
 
     handle /api/auth/* {
         import auth_protected
-        reverse_proxy <host>:<port>
+        reverse_proxy <host>:<port> {
+            header_up <host>
+        }
     }
 
     handle /api/data/* {
         import auth_protected
-        reverse_proxy <host>:<port>
+        reverse_proxy <host>:<port> {
+            header_up <host>
+        }
     }
 
     # Catch all
